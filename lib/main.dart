@@ -599,10 +599,7 @@ class BookingPage extends StatelessWidget {
   );
 }
 
-class AccountPage extends StatelessWidget {
-  const AccountPage({super.key});
-  @override
-  Widget build(BuildContext context) => Scaffold(
+
 class AccountPage extends StatelessWidget {
   const AccountPage({super.key});
 
