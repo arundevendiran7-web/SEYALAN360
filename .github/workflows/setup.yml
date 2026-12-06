@@ -39,11 +39,60 @@ jobs:
       - name: Generate Android files
         working-directory: ${{ steps.project.outputs.dir }}
         run: flutter create . --platforms=android --project-name seyalan360
+
       - name: Add Firebase configuration
         working-directory: ${{ steps.project.outputs.dir }}
         run: |
           mkdir -p android/app
           cp "$GITHUB_WORKSPACE/google-services.json" android/app/google-services.json
+
+      - name: Configure Firebase Gradle
+        working-directory: ${{ steps.project.outputs.dir }}
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          settings = next((p for p in [
+              Path("android/settings.gradle.kts"),
+              Path("android/settings.gradle")
+          ] if p.exists()), None)
+
+          app = next((p for p in [
+              Path("android/app/build.gradle.kts"),
+              Path("android/app/build.gradle")
+          ] if p.exists()), None)
+
+          if not settings or not app:
+              raise SystemExit("Android Gradle files not found")
+
+          kotlin_settings = settings.name.endswith(".kts")
+          kotlin_app = app.name.endswith(".kts")
+
+          settings_line = (
+              '    id("com.google.gms.google-services") version "4.4.2" apply false'
+              if kotlin_settings else
+              "    id 'com.google.gms.google-services' version '4.4.2' apply false"
+          )
+
+          app_line = (
+              '    id("com.google.gms.google-services")'
+              if kotlin_app else
+              "    id 'com.google.gms.google-services'"
+          )
+
+          s = settings.read_text()
+          a = app.read_text()
+
+          if "com.google.gms.google-services" not in s:
+              s = s.replace("plugins {", "plugins {\n" + settings_line, 1)
+
+          if "com.google.gms.google-services" not in a:
+              a = a.replace("plugins {", "plugins {\n" + app_line, 1)
+
+          settings.write_text(s)
+          app.write_text(a)
+          PY
+
       - name: Get dependencies
         working-directory: ${{ steps.project.outputs.dir }}
         run: flutter pub get
