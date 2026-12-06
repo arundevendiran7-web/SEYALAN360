@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "181551698371",
+    "project_id": "seyalan360",
+    "storage_bucket": "seyalan360.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:181551698371:android:22ef0e1296a7d118106d76",
+        "android_client_info": {
+          "package_name": "com.example.seyalan360"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC6Bp5b2A8DAOYaszGaJA7YuiDWvrKAdF4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
