@@ -39,7 +39,11 @@ jobs:
       - name: Generate Android files
         working-directory: ${{ steps.project.outputs.dir }}
         run: flutter create . --platforms=android --project-name seyalan360
-
+      - name: Add Firebase configuration
+        working-directory: ${{ steps.project.outputs.dir }}
+        run: |
+          mkdir -p android/app
+          cp "$GITHUB_WORKSPACE/google-services.json" android/app/google-services.json
       - name: Get dependencies
         working-directory: ${{ steps.project.outputs.dir }}
         run: flutter pub get
