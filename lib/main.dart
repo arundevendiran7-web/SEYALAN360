@@ -625,7 +625,7 @@ class AccountPage extends StatelessWidget {
           child: ListTile(
             leading: const Icon(Icons.person_add_alt_1),
             title: const Text('பயனர் பதிவு'),
-            subtitle: const Text('Mobile OTP மூலம் Login செய்யுங்கள்'),
+            subtitle: const Text('Email அல்லது Mobile மூலம் Login செய்யுங்கள்'),
             trailing: const Icon(Icons.arrow_forward_ios, size: 16),
             onTap: () {
               Navigator.push(
