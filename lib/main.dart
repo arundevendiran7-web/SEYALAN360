@@ -616,3 +616,167 @@ class AccountPage extends StatelessWidget {
     ]),
   );
 }
+class PhoneLoginPage extends StatefulWidget {
+  const PhoneLoginPage({super.key});
+
+  @override
+  State<PhoneLoginPage> createState() => _PhoneLoginPageState();
+}
+
+class _PhoneLoginPageState extends State<PhoneLoginPage> {
+  final phoneController = TextEditingController();
+  final otpController = TextEditingController();
+
+  String? verificationId;
+  bool isLoading = false;
+
+  Future<void> sendOTP() async {
+    final phone = phoneController.text.trim();
+
+    if (!RegExp(r'^[0-9]{10}$').hasMatch(phone)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('10 இலக்க Mobile Number உள்ளிடவும்')),
+      );
+      return;
+    }
+
+    setState(() => isLoading = true);
+
+    try {
+      await FirebaseAuth.instance.verifyPhoneNumber(
+        phoneNumber: '+91$phone',
+        verificationCompleted: (credential) async {
+          await FirebaseAuth.instance.signInWithCredential(credential);
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Login வெற்றிகரமாக முடிந்தது!')),
+            );
+          }
+        },
+        verificationFailed: (error) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(error.message ?? 'OTP அனுப்ப முடியவில்லை')),
+            );
+          }
+        },
+        codeSent: (id, resendToken) {
+          if (mounted) {
+            setState(() => verificationId = id);
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('OTP அனுப்பப்பட்டது')),
+            );
+          }
+        },
+        codeAutoRetrievalTimeout: (id) {
+          verificationId = id;
+        },
+      );
+    } on FirebaseAuthException catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.message ?? 'Firebase பிழை')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => isLoading = false);
+    }
+  }
+
+  Future<void> verifyOTP() async {
+    if (verificationId == null || otpController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('முதலில் OTP பெற்று உள்ளிடவும்')),
+      );
+      return;
+    }
+
+    setState(() => isLoading = true);
+
+    try {
+      final credential = PhoneAuthProvider.credential(
+        verificationId: verificationId!,
+        smsCode: otpController.text.trim(),
+      );
+
+      await FirebaseAuth.instance.signInWithCredential(credential);
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Login வெற்றிகரமாக முடிந்தது!')),
+        );
+        Navigator.pop(context);
+      }
+    } on FirebaseAuthException catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.message ?? 'OTP சரிபார்க்க முடியவில்லை')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => isLoading = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    phoneController.dispose();
+    otpController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Mobile OTP Login')),
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          const SizedBox(height: 25),
+          const Icon(Icons.phone_android, size: 65, color: brand),
+          const SizedBox(height: 20),
+          const Text(
+            'உங்கள் Mobile Number மூலம் Login செய்யுங்கள்',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 25),
+          TextField(
+            controller: phoneController,
+            keyboardType: TextInputType.phone,
+            maxLength: 10,
+            decoration: const InputDecoration(
+              labelText: 'Mobile Number',
+              prefixText: '+91 ',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 12),
+          ElevatedButton(
+            onPressed: isLoading ? null : sendOTP,
+            child: const Text('OTP அனுப்பு'),
+          ),
+          const SizedBox(height: 20),
+          TextField(
+            controller: otpController,
+            keyboardType: TextInputType.number,
+            maxLength: 6,
+            decoration: const InputDecoration(
+              labelText: 'OTP உள்ளிடவும்',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          ElevatedButton(
+            onPressed: isLoading ? null : verifyOTP,
+            child: const Text('Verify OTP & Login'),
+          ),
+          if (isLoading)
+            const Padding(
+              padding: EdgeInsets.all(12),
+              child: Center(child: CircularProgressIndicator()),
+            ),
+        ],
+      ),
+    );
+  }
+}
