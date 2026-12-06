@@ -1,0 +1,55 @@
+
+name: Build SEYALAN360 APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Find Flutter project
+        id: project
+        run: |
+          FILE=$(find . -path '*/lib/main.dart' -print -quit)
+          if [ -z "$FILE" ]; then
+            echo "lib/main.dart not found"
+            exit 1
+          fi
+          echo "dir=$(dirname "$(dirname "$FILE")")" >> "$GITHUB_OUTPUT"
+
+      - name: Generate Android files
+        working-directory: ${{ steps.project.outputs.dir }}
+        run: flutter create . --platforms=android --project-name seyalan360
+
+      - name: Get dependencies
+        working-directory: ${{ steps.project.outputs.dir }}
+        run: flutter pub get
+
+      - name: Build APK
+        working-directory: ${{ steps.project.outputs.dir }}
+        run: flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SEYALAN360-APK
+          path: ${{ steps.project.outputs.dir }}/build/app/outputs/flutter-apk/app-release.apk
