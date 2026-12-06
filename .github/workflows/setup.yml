@@ -97,9 +97,15 @@ jobs:
         working-directory: ${{ steps.project.outputs.dir }}
         run: flutter pub get
 
-      - name: Build APK
+      -       - name: Build APK
         working-directory: ${{ steps.project.outputs.dir }}
         run: flutter build apk --release
+
+      - name: Get SHA-1 Fingerprint
+        working-directory: ${{ steps.project.outputs.dir }}/android
+        run: |
+          chmod +x gradlew
+          ./gradlew signingReport
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
