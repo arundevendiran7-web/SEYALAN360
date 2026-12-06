@@ -637,6 +637,22 @@ class AccountPage extends StatelessWidget {
             },
           ),
         ),
+        Card(
+  child: ListTile(
+    leading: const Icon(Icons.email_outlined),
+    title: const Text('Email Login / பதிவு'),
+    subtitle: const Text('Email மூலம் கணக்கு உருவாக்கவும்'),
+    trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+    onTap: () {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const EmailLoginPage(),
+        ),
+      );
+    },
+  ),
+),
         const Card(
           child: ListTile(
             leading: Icon(Icons.storefront),
