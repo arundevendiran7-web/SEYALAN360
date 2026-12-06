@@ -69,89 +69,337 @@ class _MainShellState extends State<MainShell> {
   }
 }
 
-class HomePage extends StatelessWidget {
+
+class HomePage extends StatefulWidget {
   const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  String selectedTaluk = 'அரியலூர்';
+  final villageController = TextEditingController();
+
+  @override
+  void dispose() {
+    villageController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return CustomScrollView(
       slivers: [
         SliverAppBar(
-          pinned: true, expandedHeight: 158,
+          pinned: true,
+          expandedHeight: 158,
           flexibleSpace: FlexibleSpaceBar(
-            titlePadding: const EdgeInsetsDirectional.only(start: 18, bottom: 16),
-            title: const Text('SEYALAN 360', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: .5)),
+            titlePadding: const EdgeInsetsDirectional.only(
+                start: 18, bottom: 16),
+            title: const Text(
+              'SEYALAN 360',
+              style: TextStyle(
+                  fontWeight: FontWeight.w900, letterSpacing: .5),
+            ),
             background: Container(
               decoration: const BoxDecoration(
-                gradient: LinearGradient(colors: [brand, Color(0xFF1E9870)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+                gradient: LinearGradient(
+                  colors: [brand, Color(0xFF1E9870)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
               ),
-              child: const SafeArea(child: Align(
-                alignment: Alignment.topRight,
-                child: Padding(padding: EdgeInsets.all(20), child: Icon(Icons.public, size: 76, color: Colors.white24)),
-              )),
+              child: const SafeArea(
+                child: Align(
+                  alignment: Alignment.topRight,
+                  child: Padding(
+                    padding: EdgeInsets.all(20),
+                    child: Icon(Icons.public,
+                        size: 76, color: Colors.white24),
+                  ),
+                ),
+              ),
             ),
           ),
-          actions: [IconButton(onPressed: () {}, icon: const Icon(Icons.notifications_none))],
+          actions: [
+            IconButton(
+              onPressed: () {},
+              icon: const Icon(Icons.notifications_none),
+            )
+          ],
         ),
-        SliverToBoxAdapter(child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('உங்கள் ஊர், உங்கள் வாய்ப்பு!', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: ink)),
-            const SizedBox(height: 4),
-            Text('அரியலூர் மாவட்ட சேவைகள்', style: TextStyle(color: Colors.grey.shade700)),
-            const SizedBox(height: 16),
-            TextField(
-              decoration: InputDecoration(
-                hintText: 'எதைத் தேடுகிறீர்கள்?',
-                prefixIcon: const Icon(Icons.search),
-                filled: true, fillColor: Colors.white,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
-              ),
+
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'உங்கள் ஊர், உங்கள் வாய்ப்பு!',
+                  style: TextStyle(
+                      fontSize: 21,
+                      fontWeight: FontWeight.w800,
+                      color: ink),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'அரியலூர் மாவட்ட சேவைகள்',
+                  style: TextStyle(color: Colors.grey.shade700),
+                ),
+
+                const SizedBox(height: 16),
+
+                // LOCATION SELECTION
+                Card(
+                  color: Colors.white,
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Row(
+                          children: [
+                            Icon(Icons.location_on, color: brand),
+                            SizedBox(width: 8),
+                            Text(
+                              'உங்கள் ஊரைத் தேர்வு செய்யுங்கள்',
+                              style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16),
+                            ),
+                          ],
+                        ),
+
+                        const SizedBox(height: 14),
+
+                        const Text('மாவட்டம்'),
+                        const SizedBox(height: 6),
+
+                        DropdownButtonFormField<String>(
+                          value: 'அரியலூர்',
+                          decoration: const InputDecoration(
+                            border: OutlineInputBorder(),
+                            prefixIcon: Icon(Icons.map_outlined),
+                          ),
+                          items: const [
+                            DropdownMenuItem(
+                              value: 'அரியலூர்',
+                              child: Text('அரியலூர்'),
+                            ),
+                          ],
+                          onChanged: (value) {},
+                        ),
+
+                        const SizedBox(height: 12),
+
+                        const Text('வட்டம்'),
+                        const SizedBox(height: 6),
+
+                        DropdownButtonFormField<String>(
+                          value: selectedTaluk,
+                          isExpanded: true,
+                          decoration: const InputDecoration(
+                            border: OutlineInputBorder(),
+                            prefixIcon: Icon(Icons.location_city),
+                          ),
+                          items: const [
+                            DropdownMenuItem(
+                              value: 'அரியலூர்',
+                              child: Text('அரியலூர்'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'செந்துறை',
+                              child: Text('செந்துறை'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'உடையார்பாளையம்',
+                              child: Text('உடையார்பாளையம்'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'ஆண்டிமடம்',
+                              child: Text('ஆண்டிமடம்'),
+                            ),
+                          ],
+                          onChanged: (value) {
+                            if (value != null) {
+                              setState(() {
+                                selectedTaluk = value;
+                              });
+                            }
+                          },
+                        ),
+
+                        const SizedBox(height: 12),
+
+                        const Text('கிராமம்'),
+                        const SizedBox(height: 6),
+
+                        TextField(
+                          controller: villageController,
+                          decoration: const InputDecoration(
+                            hintText: 'உங்கள் கிராமத்தின் பெயர்',
+                            border: OutlineInputBorder(),
+                            prefixIcon: Icon(Icons.home_outlined),
+                          ),
+                        ),
+
+                        const SizedBox(height: 14),
+
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton.icon(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: brand,
+                              foregroundColor: Colors.white,
+                              padding:
+                                  const EdgeInsets.symmetric(vertical: 14),
+                            ),
+                            onPressed: () {
+                              if (villageController.text.trim().isEmpty) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('கிராமத்தின் பெயரை உள்ளிடுங்கள்'),
+                                  ),
+                                );
+                                return;
+                              }
+
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    'தேர்வு: $selectedTaluk - ${villageController.text.trim()}',
+                                  ),
+                                ),
+                              );
+                            },
+                            icon: const Icon(Icons.check_circle_outline),
+                            label: const Text('ஊரைத் தேர்வு செய்'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 18),
+
+                TextField(
+                  decoration: InputDecoration(
+                    hintText: 'எதைத் தேடுகிறீர்கள்?',
+                    prefixIcon: const Icon(Icons.search),
+                    filled: true,
+                    fillColor: Colors.white,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 18),
+
+                const Text(
+                  'சேவைகள்',
+                  style: TextStyle(
+                      fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 10),
+              ],
             ),
-            const SizedBox(height: 18),
-            const Text('சேவைகள்', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 10),
-          ]),
-        )),
+          ),
+        ),
+
         SliverPadding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           sliver: SliverGrid(
-            delegate: SliverChildBuilderDelegate((context, i) {
-              final s = services[i];
-              return InkWell(
-                borderRadius: BorderRadius.circular(18),
-                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ListingPage(title: s.name))),
-                child: Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0xFFE5ECE7))),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(s.icon, style: const TextStyle(fontSize: 30)),
-                    const Spacer(),
-                    Text(s.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
-                    const SizedBox(height: 3),
-                    Text(s.subtitle, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: Colors.grey.shade600)),
-                  ]),
-                ),
-              );
-            }, childCount: services.length),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: 1.18),
+            delegate: SliverChildBuilderDelegate(
+              (context, i) {
+                final s = services[i];
+                return InkWell(
+                  borderRadius: BorderRadius.circular(18),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => ListingPage(title: s.name),
+                    ),
+                  ),
+                  child: Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(
+                          color: const Color(0xFFE5ECE7)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(s.icon,
+                            style: const TextStyle(fontSize: 30)),
+                        const Spacer(),
+                        Text(
+                          s.name,
+                          style: const TextStyle(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 15),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          s.subtitle,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              fontSize: 11,
+                              color: Colors.grey.shade600),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+              childCount: services.length,
+            ),
+            gridDelegate:
+                const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              childAspectRatio: 1.18,
+            ),
           ),
         ),
-        const SliverToBoxAdapter(child: Padding(
-          padding: EdgeInsets.all(16),
-          child: Card(child: Padding(
+
+        const SliverToBoxAdapter(
+          child: Padding(
             padding: EdgeInsets.all(16),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('உங்கள் சேவையையும் பதிவு செய்யுங்கள்', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-              SizedBox(height: 6),
-              Text('வாகனம், கடை அல்லது தொழில் சேவையை மக்களிடம் கொண்டு செல்லுங்கள்.'),
-            ]),
-          )),
-        )),
+            child: Card(
+              child: Padding(
+                padding: EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'உங்கள் சேவையையும் பதிவு செய்யுங்கள்',
+                      style: TextStyle(
+                          fontWeight: FontWeight.bold, fontSize: 16),
+                    ),
+                    SizedBox(height: 6),
+                    Text(
+                      'வாகனம், கடை அல்லது தொழில் சேவையை மக்களிடம் கொண்டு செல்லுங்கள்.',
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
       ],
     );
   }
 }
+
 
 class ExplorePage extends StatelessWidget {
   const ExplorePage({super.key});
