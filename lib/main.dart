@@ -661,6 +661,133 @@ class AccountPage extends StatelessWidget {
   );
 }
 
+class EmailLoginPage extends StatefulWidget {
+  const EmailLoginPage({super.key});
+
+  @override
+  State<EmailLoginPage> createState() => _EmailLoginPageState();
+}
+
+class _EmailLoginPageState extends State<EmailLoginPage> {
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
+
+  bool isRegister = false;
+  bool isLoading = false;
+
+  Future<void> submit() async {
+    final email = emailController.text.trim();
+    final password = passwordController.text.trim();
+
+    if (email.isEmpty || password.length < 6) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('சரியான Email மற்றும் குறைந்தது 6 எழுத்து Password உள்ளிடவும்'),
+        ),
+      );
+      return;
+    }
+
+    setState(() => isLoading = true);
+
+    try {
+      if (isRegister) {
+        await FirebaseAuth.instance.createUserWithEmailAndPassword(
+          email: email,
+          password: password,
+        );
+      } else {
+        await FirebaseAuth.instance.signInWithEmailAndPassword(
+          email: email,
+          password: password,
+        );
+      }
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              isRegister ? 'Registration வெற்றி!' : 'Login வெற்றி!',
+            ),
+          ),
+        );
+        Navigator.pop(context);
+      }
+    } on FirebaseAuthException catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.message ?? 'Login பிழை')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => isLoading = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    emailController.dispose();
+    passwordController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Email Login')),
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          const Icon(Icons.email, size: 65, color: brand),
+          const SizedBox(height: 20),
+          Text(
+            isRegister ? 'புதிய கணக்கு உருவாக்குங்கள்' : 'Email மூலம் Login செய்யுங்கள்',
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 25),
+          TextField(
+            controller: emailController,
+            keyboardType: TextInputType.emailAddress,
+            decoration: const InputDecoration(
+              labelText: 'Email Address',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 15),
+          TextField(
+            controller: passwordController,
+            obscureText: true,
+            decoration: const InputDecoration(
+              labelText: 'Password (குறைந்தது 6 எழுத்துகள்)',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 20),
+          ElevatedButton(
+            onPressed: isLoading ? null : submit,
+            child: Text(isRegister ? 'Register' : 'Login'),
+          ),
+          TextButton(
+            onPressed: isLoading
+                ? null
+                : () => setState(() => isRegister = !isRegister),
+            child: Text(
+              isRegister
+                  ? 'ஏற்கனவே கணக்கு உள்ளதா? Login'
+                  : 'புதிய பயனரா? Register செய்யுங்கள்',
+            ),
+          ),
+          if (isLoading)
+            const Center(child: CircularProgressIndicator()),
+        ],
+      ),
+    );
+  }
+}
 class PhoneLoginPage extends StatefulWidget {
   const PhoneLoginPage({super.key});
 
