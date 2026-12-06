@@ -74,44 +74,7 @@ class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
   @override
-  State<HomePage> createState() => _HomePageState();
-}
 
-class _HomePageState extends State<HomePage> {
-  String selectedTaluk = 'அரியலூர்';
-  final villageController = TextEditingController();
-
-  @override
-  void dispose() {
-    villageController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return CustomScrollView(
-      slivers: [
-        SliverAppBar(
-          pinned: true,
-          expandedHeight: 158,
-          flexibleSpace: FlexibleSpaceBar(
-            titlePadding: const EdgeInsetsDirectional.only(
-                start: 18, bottom: 16),
-            title: const Text(
-              'SEYALAN 360',
-              style: TextStyle(
-                  fontWeight: FontWeight.w900, letterSpacing: .5),
-            ),
-            background: Container(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [brand, Color(0xFF1E9870)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-              ),
-              child: const SafeArea(
-                child: Align(
                   alignment: Alignment.topRight,
                   child: Padding(
                     padding: EdgeInsets.all(20),
@@ -336,6 +299,412 @@ class _HomePageState extends State<HomePage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+
+
+const Map<String, List<String>> villageData = {
+  'அரியலூர்': [
+    'Alagiyamanavalam', 'Alanthuraiyarkattali', 'Ameenabath',
+    'Andipattakadu', 'Annimangalam', 'Ariyalur (North)',
+    'Ariyalur (South)', 'Arunkal', 'Ayan Athur', 'Ayansuthamalli',
+    'Chennivanam', 'Chinnapattakadu', 'Elakurichi', 'Elanthakudam',
+    'Govindapuram', 'Idayathankudi', 'Iluppaiyur', 'Kadaugur',
+    'Kairlabath', 'Kallankurichi', 'Kamarasavalli',
+    'Kandirathertham', 'Karaiyavetti', 'Karupilakattalai',
+    'Karupursenapatti', 'Kavanoor', 'Keelakavattankurichi',
+    'Keelakolathur', 'Keelapalur', 'Kelaiyur',
+    'Kovil Esanai (East)', 'Kovil Esanai (West)', 'Kovilur',
+    'Kulamanickam (East)', 'Kulamanickam (West)', 'Kuruvadi',
+    'Mallur', 'Manjamedu', 'Melapalur', 'Nagamangalam', 'Oriyur',
+    'Ottakoil', 'Palinganatham', 'Parpanacherri', 'Periyanagalur',
+    'Periyathirukonam', 'Poondi', 'Pottaveli', 'Pudupalayam',
+    'Pungankuzi', 'Rayampuram', 'Rettipalyam', 'Sannavur (North)',
+    'Sannavur (South)', 'Sathamnagalam', 'Siruvalur', 'Sullankudi',
+    'Thelur', 'Thirumalapadi', 'Thirumanur', 'Thuthur',
+    'Vadugapalayam', 'Valaja Nagaram', 'Varanavasi', 'Venganoor',
+    'Vetriyur', 'Vilankudi', 'Vilupanakurichi',
+  ],
+  'செந்துறை': [
+    'Aananthavadi', 'Alathiyur', 'Asaveerankudikadu',
+    'Athanakurichi', 'Ayanthathanur', 'Irumpilikurichi',
+    'Keezhamaligai', 'Kilimangalam', 'Kuzhumur', 'Manakudaiyan',
+    'Manapathur', 'Maruvathur', 'Nagalkuzhi', 'Nakkampadi',
+    'Namangunam', 'Paranam', 'Periyakurichi', 'Pilakurichi',
+    'Ponparappi', 'Sannasinallur', 'Sendurai', 'Sirukadambur',
+    'Sirukalathur', 'Thalavai (North)', 'Thalavai (South)',
+    'Thular', 'Unjini', 'Vanjinapuram',
+  ],
+  'உடையார்பாளையம்': [
+    'Amankkanthondi', 'Ambapur', 'Anaikudam',
+    'Angarayanallur (East)', 'Angarayanallur (West)',
+    'Cholamadevi', 'Devamangalam', 'Dharmasamuthiram', 'Edayar',
+    'Eravangudi', 'Govindaputhur', 'Idankanni',
+    'Ilaiyaperumalnallur', 'Irugaiyur', 'Jayakondacholapuram',
+    'Kadambur', 'Karaikurichi', 'Kattakaram (North)',
+    'Kattakaram (South)', 'Keelakudiyiruppu', 'Keelanatham',
+    'Kodalikaruppur', 'Kodankudi (North)', 'Kodankudi (South)',
+    'Kulothunganallur', 'Kundaveli (East)', 'Kundaveli (West)',
+    'Kuruvalapparkoil', 'Manakethi', 'Muthuservamadam',
+    'Naduvalur (East)', 'Naduvalur (West)', 'Nayaganaipriyal',
+    'Pappakudi (North)', 'Pappakudi (South)', 'Parukkal (East)',
+    'Parukkal (West)', 'Periyavalayam', 'Pilichakuzhi',
+    'Pirancheri', 'Pitchanur', 'Sathampadi', 'Sripuranthan (North)',
+    'Sripuranthan (South)', 'Suriyamanal', 'Suthamalli',
+    'T. Cholankurichi (North)', 'T. Cholankurichi (South)',
+    'T. Palur', 'Thaluthalaimedu', 'Thandalai',
+    'Thathanoor (East)', 'Thathanoor (West)',
+    'Thenkatchiperumalnatham', 'Udayanatham (East)',
+    'Udayanatham (West)', 'Udayarpalayam (East)',
+    'Udayarpalayam (West)', 'Udayavartheyanur', 'Ulliyakudi',
+    'Utkottai (North)', 'Utkottai (South)', 'Valaikurichi',
+    'Vanathirayanpattinam', 'Vangudi', 'Vembukudi',
+    'Venmankondan (East)', 'Venmankondan (West)',
+    'Vethiiyarvettu',
+  ],
+  'ஆண்டிமடம்': [
+    'Aiyyur', 'Andimadam', 'Anikuthichan (North)',
+    'Anikuthichan (South)', 'Athukurichi', 'Azhagapuram',
+    'Dhevanur', 'Edayakurichi', 'Ilaiyur (East)', 'Ilaiyur (West)',
+    'Kattathur (North)', 'Kattathur (South)', 'Kodukkur',
+    'Koovathur (North)', 'Koovathur (South)', 'Kuvagam',
+    'Maruthur', 'Melur', 'Olaiyur', 'Periyakrishnapuram',
+    'Rangiyam', 'Silambur (North)', 'Silambur (South)',
+    'Siluvaicheri', 'Sriraman', 'Thirukalapur',
+    'Varadharajanpettai', 'Variyankaval', 'Vilanthai (North)',
+    'Vilanthai (South)',
+  ],
+};
+
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  String selectedTaluk = 'அரியலூர்';
+  String? selectedVillage;
+
+  Future<void> chooseVillage() async {
+    final villages = villageData[selectedTaluk] ?? [];
+
+    final result = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) {
+        String search = '';
+
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            final filtered = villages
+                .where((v) =>
+                    v.toLowerCase().contains(search.toLowerCase()))
+                .toList();
+
+            return AlertDialog(
+              title: Text('$selectedTaluk - கிராமங்கள்'),
+              content: SizedBox(
+                width: double.maxFinite,
+                height: 400,
+                child: Column(
+                  children: [
+                    TextField(
+                      autofocus: true,
+                      decoration: const InputDecoration(
+                        hintText: 'கிராமத்தைத் தேடுங்கள்',
+                        prefixIcon: Icon(Icons.search),
+                        border: OutlineInputBorder(),
+                      ),
+                      onChanged: (value) {
+                        setDialogState(() => search = value);
+                      },
+                    ),
+                    const SizedBox(height: 10),
+                    Expanded(
+                      child: filtered.isEmpty
+                          ? const Center(
+                              child: Text('கிராமம் கிடைக்கவில்லை'),
+                            )
+                          : ListView.builder(
+                              itemCount: filtered.length,
+                              itemBuilder: (context, index) {
+                                final village = filtered[index];
+                                return ListTile(
+                                  title: Text(village),
+                                  onTap: () {
+                                    Navigator.pop(
+                                        dialogContext, village);
+                                  },
+                                );
+                              },
+                            ),
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () =>
+                      Navigator.pop(dialogContext),
+                  child: const Text('ரத்து செய்'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+
+    if (result != null) {
+      setState(() => selectedVillage = result);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomScrollView(
+      slivers: [
+        SliverAppBar(
+          pinned: true,
+          expandedHeight: 158,
+          flexibleSpace: FlexibleSpaceBar(
+            titlePadding: const EdgeInsetsDirectional.only(
+                start: 18, bottom: 16),
+            title: const Text(
+              'SEYALAN 360',
+              style: TextStyle(
+                  fontWeight: FontWeight.w900, letterSpacing: .5),
+            ),
+            background: Container(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [brand, Color(0xFF1E9870)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+              ),
+              child: const SafeArea(
+                child: Align(
+                  alignment: Alignment.topRight,
+                  child: Padding(
+                    padding: EdgeInsets.all(20),
+                    child: Icon(Icons.public,
+                        size: 76, color: Colors.white24),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          actions: [
+            IconButton(
+              onPressed: () {},
+              icon: const Icon(Icons.notifications_none),
+            )
+          ],
+        ),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'உங்கள் ஊர், உங்கள் வாய்ப்பு!',
+                  style: TextStyle(
+                      fontSize: 21,
+                      fontWeight: FontWeight.w800,
+                      color: ink),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'அரியலூர் மாவட்ட சேவைகள்',
+                  style: TextStyle(color: Colors.grey.shade700),
+                ),
+                const SizedBox(height: 16),
+                Card(
+                  color: Colors.white,
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Row(
+                          children: [
+                            Icon(Icons.location_on, color: brand),
+                            SizedBox(width: 8),
+                            Text(
+                              'உங்கள் ஊரைத் தேர்வு செய்யுங்கள்',
+                              style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                        const Text('மாவட்டம்'),
+                        const SizedBox(height: 6),
+                        DropdownButtonFormField<String>(
+                          value: 'அரியலூர்',
+                          decoration: const InputDecoration(
+                            border: OutlineInputBorder(),
+                            prefixIcon: Icon(Icons.map_outlined),
+                          ),
+                          items: const [
+                            DropdownMenuItem(
+                              value: 'அரியலூர்',
+                              child: Text('அரியலூர்'),
+                            ),
+                          ],
+                          onChanged: (value) {},
+                        ),
+                        const SizedBox(height: 12),
+                        const Text('வட்டம்'),
+                        const SizedBox(height: 6),
+                        DropdownButtonFormField<String>(
+                          value: selectedTaluk,
+                          isExpanded: true,
+                          decoration: const InputDecoration(
+                            border: OutlineInputBorder(),
+                            prefixIcon: Icon(Icons.location_city),
+                          ),
+                          items: const [
+                            DropdownMenuItem(
+                              value: 'அரியலூர்',
+                              child: Text('அரியலூர்'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'செந்துறை',
+                              child: Text('செந்துறை'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'உடையார்பாளையம்',
+                              child: Text('உடையார்பாளையம்'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'ஆண்டிமடம்',
+                              child: Text('ஆண்டிமடம்'),
+                            ),
+                          ],
+                          onChanged: (value) {
+                            if (value != null) {
+                              setState(() {
+                                selectedTaluk = value;
+                                selectedVillage = null;
+                              });
+                            }
+                          },
+                        ),
+                        const SizedBox(height: 12),
+                        const Text('கிராமம்'),
+                        const SizedBox(height: 6),
+                        InkWell(
+                          onTap: chooseVillage,
+                          child: InputDecorator(
+                            decoration: const InputDecoration(
+                              border: OutlineInputBorder(),
+                              prefixIcon:
+                                  Icon(Icons.home_outlined),
+                              suffixIcon: Icon(Icons.search),
+                            ),
+                            child: Text(
+                              selectedVillage ??
+                                  'கிராமத்தைத் தேடித் தேர்வு செய்யுங்கள்',
+                              style: TextStyle(
+                                color: selectedVillage == null
+                                    ? Colors.grey
+                                    : ink,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton.icon(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: brand,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 14),
+                            ),
+                            onPressed: () {
+                              if (selectedVillage == null) {
+                                ScaffoldMessenger.of(context)
+                                    .showSnackBar(
+                                  const SnackBar(
+                                    content: Text(
+                                        'முதலில் கிராமத்தைத் தேர்வு செய்யுங்கள்'),
+                                  ),
+                                );
+                                return;
+                              }
+
+                              ScaffoldMessenger.of(context)
+                                  .showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    'தேர்வு: $selectedTaluk - $selectedVillage',
+                                  ),
+                                ),
+                              );
+                            },
+                            icon: const Icon(
+                                Icons.check_circle_outline),
+                            label: const Text('ஊரைத் தேர்வு செய்'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                TextField(
+                  decoration: InputDecoration(
+                    hintText: 'எதைத் தேடுகிறீர்கள்?',
+                    prefixIcon: const Icon(Icons.search),
+                    filled: true,
+                    fillColor: Colors.white,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                const Text(
+                  'சேவைகள்',
+                  style: TextStyle(
+                      fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 10),
+              ],
+            ),
+          ),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          sliver: SliverGrid(
+            delegate: SliverChildBuilderDelegate(
+              (context, i) {
+                final s = services[i];
+                return InkWell(
+                  borderRadius: BorderRadius.circular(18),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => ListingPage(title: s.name),
+                    ),
+                  ),
+                  child: Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(
+                          color: const Color(0xFFE5ECE7)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                         Text(s.icon,
                             style: const TextStyle(fontSize: 30)),
                         const Spacer(),
@@ -370,7 +739,6 @@ class _HomePageState extends State<HomePage> {
             ),
           ),
         ),
-
         const SliverToBoxAdapter(
           child: Padding(
             padding: EdgeInsets.all(16),
