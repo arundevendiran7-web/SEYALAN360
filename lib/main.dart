@@ -950,10 +950,32 @@ class _ProfilePageState extends State<ProfilePage> {
   final nameController = TextEditingController();
   final phoneController = TextEditingController();
   final districtController = TextEditingController();
+
+        
+class ProfilePage extends StatefulWidget {
+  const ProfilePage({super.key});
+
+  @override
+  State<ProfilePage> createState() => _ProfilePageState();
+}
+
+class _ProfilePageState extends State<ProfilePage> {
+  final _formKey = GlobalKey<FormState>();
+
+  final nameController = TextEditingController();
+  final phoneController = TextEditingController();
+  final districtController = TextEditingController();
   final talukController = TextEditingController();
   final villageController = TextEditingController();
 
   bool isLoading = false;
+  bool isLoadingProfile = true;
+
+  @override
+  void initState() {
+    super.initState();
+    loadProfile();
+  }
 
   @override
   void dispose() {
@@ -963,6 +985,46 @@ class _ProfilePageState extends State<ProfilePage> {
     talukController.dispose();
     villageController.dispose();
     super.dispose();
+  }
+
+  Future<void> loadProfile() async {
+    final user = FirebaseAuth.instance.currentUser;
+
+    if (user == null) {
+      if (mounted) {
+        setState(() => isLoadingProfile = false);
+      }
+      return;
+    }
+
+    try {
+      final doc = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .get();
+
+      if (doc.exists && mounted) {
+        final data = doc.data()!;
+
+        nameController.text = data['name'] ?? '';
+        phoneController.text = data['phone'] ?? '';
+        districtController.text = data['district'] ?? '';
+        talukController.text = data['taluk'] ?? '';
+        villageController.text = data['village'] ?? '';
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Profile விவரங்களைப் பெற முடியவில்லை'),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => isLoadingProfile = false);
+      }
+    }
   }
 
   Future<void> saveProfile() async {
@@ -999,7 +1061,9 @@ class _ProfilePageState extends State<ProfilePage> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('பிழை: $e')),
+        const SnackBar(
+          content: Text('Profile சேமிக்க முடியவில்லை'),
+        ),
       );
     } finally {
       if (mounted) {
@@ -1038,51 +1102,54 @@ class _ProfilePageState extends State<ProfilePage> {
       appBar: AppBar(
         title: const Text('எனது Profile'),
       ),
-      body: Form(
-        key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            const CircleAvatar(
-              radius: 38,
-              backgroundColor: Color(0xFFB9F6D0),
-              child: Icon(
-                Icons.person,
-                size: 42,
-                color: brand,
+      body: isLoadingProfile
+          ? const Center(
+              child: CircularProgressIndicator(),
+            )
+          : Form(
+              key: _formKey,
+              child: ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  const CircleAvatar(
+                    radius: 38,
+                    backgroundColor: Color(0xFFB9F6D0),
+                    child: Icon(
+                      Icons.person,
+                      size: 42,
+                      color: brand,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+
+                  profileField('முழுப் பெயர்', nameController),
+                  profileField(
+                    'மொபைல் எண்',
+                    phoneController,
+                    keyboardType: TextInputType.phone,
+                  ),
+                  profileField('மாவட்டம்', districtController),
+                  profileField('தாலுகா', talukController),
+                  profileField('கிராமம்', villageController),
+
+                  const SizedBox(height: 10),
+
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: brand,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 15),
+                    ),
+                    onPressed: isLoading ? null : saveProfile,
+                    child: isLoading
+                        ? const CircularProgressIndicator(
+                            color: Colors.white,
+                          )
+                        : const Text('Profile சேமிக்கவும்'),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 20),
-
-            profileField('முழுப் பெயர்', nameController),
-            profileField(
-              'மொபைல் எண்',
-              phoneController,
-              keyboardType: TextInputType.phone,
-            ),
-            profileField('மாவட்டம்', districtController),
-            profileField('தாலுகா', talukController),
-            profileField('கிராமம்', villageController),
-
-            const SizedBox(height: 10),
-
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: brand,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 15),
-              ),
-              onPressed: isLoading ? null : saveProfile,
-              child: isLoading
-                  ? const CircularProgressIndicator(
-                      color: Colors.white,
-                    )
-                  : const Text('Profile சேமிக்கவும்'),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
-
