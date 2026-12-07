@@ -672,6 +672,22 @@ class AccountPage extends StatelessWidget {
                       Icons.logout,
                       color: Colors.red,
                     ),
+                    Card(
+  child: ListTile(
+    leading: const Icon(Icons.person_outline, color: brand),
+    title: const Text('எனது Profile'),
+    subtitle: const Text('தனிப்பட்ட விவரங்களைப் பதிவு செய்யுங்கள்'),
+    trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+    onTap: () {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => const ProfilePage(),
+        ),
+      );
+    },
+  ),
+),
                     title: const Text('Logout'),
                     onTap: () async {
                       await FirebaseAuth.instance.signOut();
@@ -904,6 +920,155 @@ class _EmailLoginPageState extends State<EmailLoginPage> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class ProfilePage extends StatefulWidget {
+  const ProfilePage({super.key});
+
+  @override
+  State<ProfilePage> createState() => _ProfilePageState();
+}
+
+class _ProfilePageState extends State<ProfilePage> {
+  final _formKey = GlobalKey<FormState>();
+
+  final nameController = TextEditingController();
+  final phoneController = TextEditingController();
+  final districtController = TextEditingController();
+  final talukController = TextEditingController();
+  final villageController = TextEditingController();
+
+  bool isLoading = false;
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    phoneController.dispose();
+    districtController.dispose();
+    talukController.dispose();
+    villageController.dispose();
+    super.dispose();
+  }
+
+  Future<void> saveProfile() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    final user = FirebaseAuth.instance.currentUser;
+
+    if (user == null) return;
+
+    setState(() => isLoading = true);
+
+    try {
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .set({
+        'name': nameController.text.trim(),
+        'phone': phoneController.text.trim(),
+        'district': districtController.text.trim(),
+        'taluk': talukController.text.trim(),
+        'village': villageController.text.trim(),
+        'email': user.email,
+        'updatedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Profile வெற்றிகரமாக சேமிக்கப்பட்டது!'),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('பிழை: $e')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => isLoading = false);
+      }
+    }
+  }
+
+  Widget profileField(
+    String label,
+    TextEditingController controller, {
+    TextInputType keyboardType = TextInputType.text,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: TextFormField(
+        controller: controller,
+        keyboardType: keyboardType,
+        decoration: InputDecoration(
+          labelText: label,
+          border: const OutlineInputBorder(),
+        ),
+        validator: (value) {
+          if (value == null || value.trim().isEmpty) {
+            return '$label உள்ளிடவும்';
+          }
+          return null;
+        },
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('எனது Profile'),
+      ),
+      body: Form(
+        key: _formKey,
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            const CircleAvatar(
+              radius: 38,
+              backgroundColor: Color(0xFFB9F6D0),
+              child: Icon(
+                Icons.person,
+                size: 42,
+                color: brand,
+              ),
+            ),
+            const SizedBox(height: 20),
+
+            profileField('முழுப் பெயர்', nameController),
+            profileField(
+              'மொபைல் எண்',
+              phoneController,
+              keyboardType: TextInputType.phone,
+            ),
+            profileField('மாவட்டம்', districtController),
+            profileField('தாலுகா', talukController),
+            profileField('கிராமம்', villageController),
+
+            const SizedBox(height: 10),
+
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: brand,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 15),
+              ),
+              onPressed: isLoading ? null : saveProfile,
+              child: isLoading
+                  ? const CircularProgressIndicator(
+                      color: Colors.white,
+                    )
+                  : const Text('Profile சேமிக்கவும்'),
+            ),
+          ],
+        ),
       ),
     );
   }
