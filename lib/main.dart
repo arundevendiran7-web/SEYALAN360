@@ -619,10 +619,10 @@ class AccountPage extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              CircleAvatar(
+              const CircleAvatar(
                 radius: 40,
-                backgroundColor: const Color(0xFFB9F6D0),
-                child: const Icon(Icons.person, size: 45, color: brand),
+                backgroundColor: Color(0xFFB9F6D0),
+                child: Icon(Icons.person, size: 45, color: brand),
               ),
               const SizedBox(height: 12),
               Center(
@@ -639,27 +639,22 @@ class AccountPage extends StatelessWidget {
               if (user == null) ...[
                 Card(
                   child: ListTile(
-                    leading: const Icon(Icons.person_add_alt_1),
-                    title: const Text('பயனர் பதிவு'),
-                    subtitle: const Text('Mobile மூலம் Login செய்யுங்கள்'),
-                    trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-                    onTap: () {
-                      Navigator.push(context, MaterialPageRoute(
-                        builder: (_) => PhoneLoginPage(),
-                      ));
-                    },
-                  ),
-                ),
-                Card(
-                  child: ListTile(
                     leading: const Icon(Icons.email_outlined),
                     title: const Text('Email Login / பதிவு'),
-                    subtitle: const Text('Email மூலம் கணக்கு உருவாக்கவும்'),
-                    trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                    subtitle: const Text(
+                      'Email மூலம் கணக்கு உருவாக்கவும்',
+                    ),
+                    trailing: const Icon(
+                      Icons.arrow_forward_ios,
+                      size: 16,
+                    ),
                     onTap: () {
-                      Navigator.push(context, MaterialPageRoute(
-                        builder: (_) => EmailLoginPage(),
-                      ));
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => EmailLoginPage(),
+                        ),
+                      );
                     },
                   ),
                 ),
@@ -673,7 +668,10 @@ class AccountPage extends StatelessWidget {
                 ),
                 Card(
                   child: ListTile(
-                    leading: const Icon(Icons.logout, color: Colors.red),
+                    leading: const Icon(
+                      Icons.logout,
+                      color: Colors.red,
+                    ),
                     title: const Text('Logout'),
                     onTap: () async {
                       await FirebaseAuth.instance.signOut();
@@ -697,6 +695,215 @@ class AccountPage extends StatelessWidget {
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+class EmailLoginPage extends StatefulWidget {
+  EmailLoginPage({super.key});
+
+  @override
+  State<EmailLoginPage> createState() => _EmailLoginPageState();
+}
+
+class _EmailLoginPageState extends State<EmailLoginPage> {
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
+
+  bool isRegister = true;
+  bool isLoading = false;
+  bool hidePassword = true;
+
+  @override
+  void dispose() {
+    emailController.dispose();
+    passwordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> submit() async {
+    final email = emailController.text.trim();
+    final password = passwordController.text;
+
+    if (email.isEmpty || password.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Email மற்றும் Password உள்ளிடுங்கள்'),
+        ),
+      );
+      return;
+    }
+
+    if (password.length < 6) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Password குறைந்தது 6 எழுத்துகள் இருக்க வேண்டும்'),
+        ),
+      );
+      return;
+    }
+
+    setState(() => isLoading = true);
+
+    try {
+      if (isRegister) {
+        await FirebaseAuth.instance.createUserWithEmailAndPassword(
+          email: email,
+          password: password,
+        );
+      } else {
+        await FirebaseAuth.instance.signInWithEmailAndPassword(
+          email: email,
+          password: password,
+        );
+      }
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            isRegister
+                ? 'பதிவு வெற்றிகரமாக முடிந்தது!'
+                : 'Login வெற்றிகரமாக முடிந்தது!',
+          ),
+        ),
+      );
+
+      Navigator.pop(context);
+    } on FirebaseAuthException catch (e) {
+      String message = 'மீண்டும் முயற்சி செய்யுங்கள்';
+
+      if (e.code == 'email-already-in-use') {
+        message = 'இந்த Email ஏற்கனவே பதிவு செய்யப்பட்டுள்ளது';
+      } else if (e.code == 'invalid-email') {
+        message = 'சரியான Email முகவரியை உள்ளிடுங்கள்';
+      } else if (e.code == 'weak-password') {
+        message = 'வலுவான Password பயன்படுத்துங்கள்';
+      } else if (e.code == 'user-not-found' ||
+          e.code == 'wrong-password' ||
+          e.code == 'invalid-credential') {
+        message = 'Email அல்லது Password சரியாக இல்லை';
+      }
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message)),
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('ஏதோ பிழை ஏற்பட்டுள்ளது. மீண்டும் முயற்சி செய்யுங்கள்'),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => isLoading = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(isRegister ? 'புதிய பயனர் பதிவு' : 'Email Login'),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          const SizedBox(height: 20),
+          const Icon(
+            Icons.account_circle,
+            size: 85,
+            color: brand,
+          ),
+          const SizedBox(height: 20),
+
+          Text(
+            isRegister ? 'புதிய கணக்கு உருவாக்குங்கள்' : 'மீண்டும் வரவேற்கிறோம்',
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 21,
+              fontWeight: FontWeight.bold,
+              color: ink,
+            ),
+          ),
+
+          const SizedBox(height: 25),
+
+          TextField(
+            controller: emailController,
+            keyboardType: TextInputType.emailAddress,
+            decoration: const InputDecoration(
+              labelText: 'Email முகவரி',
+              prefixIcon: Icon(Icons.email_outlined),
+              border: OutlineInputBorder(),
+            ),
+          ),
+
+          const SizedBox(height: 16),
+
+          TextField(
+            controller: passwordController,
+            obscureText: hidePassword,
+            decoration: InputDecoration(
+              labelText: 'Password',
+              prefixIcon: const Icon(Icons.lock_outline),
+              border: const OutlineInputBorder(),
+              suffixIcon: IconButton(
+                onPressed: () {
+                  setState(() => hidePassword = !hidePassword);
+                },
+                icon: Icon(
+                  hidePassword
+                      ? Icons.visibility
+                      : Icons.visibility_off,
+                ),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 22),
+
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: brand,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 15),
+              ),
+              onPressed: isLoading ? null : submit,
+              child: isLoading
+                  ? const CircularProgressIndicator(
+                      color: Colors.white,
+                    )
+                  : Text(
+                      isRegister ? 'பதிவு செய்யுங்கள்' : 'Login செய்யுங்கள்',
+                    ),
+            ),
+          ),
+
+          TextButton(
+            onPressed: isLoading
+                ? null
+                : () {
+                    setState(() {
+                      isRegister = !isRegister;
+                    });
+                  },
+            child: Text(
+              isRegister
+                  ? 'ஏற்கனவே கணக்கு உள்ளதா? Login செய்யுங்கள்'
+                  : 'புதிய பயனரா? பதிவு செய்யுங்கள்',
+            ),
+          ),
+        ],
       ),
     );
   }
