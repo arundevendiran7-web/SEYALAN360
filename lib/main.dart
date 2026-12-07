@@ -604,392 +604,101 @@ class AccountPage extends StatelessWidget {
   const AccountPage({super.key});
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('கணக்கு')),
-    body: ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        const CircleAvatar(
-          radius: 34,
-          child: Icon(Icons.person, size: 36),
-        ),
-        const SizedBox(height: 12),
-        const Center(
-          child: Text(
-            'SEYALAN 360 பயனர்',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-          ),
-        ),
-        const SizedBox(height: 18),
-        Card(
-          child: ListTile(
-            leading: const Icon(Icons.person_add_alt_1),
-            title: const Text('பயனர் பதிவு'),
-            subtitle: const Text('Email அல்லது Mobile மூலம் Login செய்யுங்கள்'),
-            trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const PhoneLoginPage(),
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('கணக்கு')),
+      body: StreamBuilder<User?>(
+        stream: FirebaseAuth.instance.authStateChanges(),
+        builder: (context, snapshot) {
+          final user = snapshot.data;
+
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          return ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              CircleAvatar(
+                radius: 40,
+                backgroundColor: const Color(0xFFB9F6D0),
+                child: const Icon(Icons.person, size: 45, color: brand),
+              ),
+              const SizedBox(height: 12),
+              Center(
+                child: Text(
+                  user?.email ?? 'SEYALAN 360 பயனர்',
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-              );
-            },
-          ),
-        ),
-        Card(
-  child: ListTile(
-    leading: const Icon(Icons.email_outlined),
-    title: const Text('Email Login / பதிவு'),
-    subtitle: const Text('Email மூலம் கணக்கு உருவாக்கவும்'),
-    trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-    onTap: () {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => const EmailLoginPage(),
-        ),
-      );
-    },
-  ),
-),
-        const Card(
-          child: ListTile(
-            leading: Icon(Icons.storefront),
-            title: Text('சேவை வழங்குநர் பதிவு'),
-          ),
-        ),
-        const Card(
-          child: ListTile(
-            leading: Icon(Icons.verified_user_outlined),
-            title: Text('நிர்வாக சரிபார்ப்பு'),
-          ),
-        ),
-        const Padding(
-          padding: EdgeInsets.all(12),
-          child: Text(
-            'பாதுகாப்பான Backend இணைப்பு அடுத்த கட்டத்தில் உருவாக்கப்படும்.',
-            textAlign: TextAlign.center,
-          ),
-        ),
-      ],
-    ),
-  );
-}
+              ),
+              const SizedBox(height: 18),
 
-class EmailLoginPage extends StatefulWidget {
-  const EmailLoginPage({super.key});
+              if (user == null) ...[
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.person_add_alt_1),
+                    title: const Text('பயனர் பதிவு'),
+                    subtitle: const Text('Mobile மூலம் Login செய்யுங்கள்'),
+                    trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                    onTap: () {
+                      Navigator.push(context, MaterialPageRoute(
+                        builder: (_) => const PhoneLoginPage(),
+                      ));
+                    },
+                  ),
+                ),
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.email_outlined),
+                    title: const Text('Email Login / பதிவு'),
+                    subtitle: const Text('Email மூலம் கணக்கு உருவாக்கவும்'),
+                    trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                    onTap: () {
+                      Navigator.push(context, MaterialPageRoute(
+                        builder: (_) => const EmailLoginPage(),
+                      ));
+                    },
+                  ),
+                ),
+              ] else ...[
+                const Card(
+                  child: ListTile(
+                    leading: Icon(Icons.verified, color: brand),
+                    title: Text('Login வெற்றிகரமாக உள்ளது'),
+                    subtitle: Text('Firebase பயனர் கணக்கு'),
+                  ),
+                ),
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.logout, color: Colors.red),
+                    title: const Text('Logout'),
+                    onTap: () async {
+                      await FirebaseAuth.instance.signOut();
+                    },
+                  ),
+                ),
+              ],
 
-  @override
-  State<EmailLoginPage> createState() => _EmailLoginPageState();
-}
-
-class _EmailLoginPageState extends State<EmailLoginPage> {
-  final emailController = TextEditingController();
-  final passwordController = TextEditingController();
-
-  bool isRegister = false;
-  bool isLoading = false;
-
-  Future<void> submit() async {
-    final email = emailController.text.trim();
-    final password = passwordController.text.trim();
-
-    if (email.isEmpty || password.length < 6) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('சரியான Email மற்றும் குறைந்தது 6 எழுத்து Password உள்ளிடவும்'),
-        ),
-      );
-      return;
-    }
-
-    setState(() => isLoading = true);
-
-    try {
-      if (isRegister) {
-        await FirebaseAuth.instance.createUserWithEmailAndPassword(
-          email: email,
-          password: password,
-        );
-      } else {
-        await FirebaseAuth.instance.signInWithEmailAndPassword(
-          email: email,
-          password: password,
-        );
-      }
-
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              isRegister ? 'Registration வெற்றி!' : 'Login வெற்றி!',
-            ),
-          ),
-        );
-        Navigator.pop(context);
-      }
-    } on FirebaseAuthException catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.message ?? 'Login பிழை')),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => isLoading = false);
-    }
-  }
-
-  @override
-  void dispose() {
-    emailController.dispose();
-    passwordController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Email Login')),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          const Icon(Icons.email, size: 65, color: brand),
-          const SizedBox(height: 20),
-          Text(
-            isRegister ? 'புதிய கணக்கு உருவாக்குங்கள்' : 'Email மூலம் Login செய்யுங்கள்',
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 25),
-          TextField(
-            controller: emailController,
-            keyboardType: TextInputType.emailAddress,
-            decoration: const InputDecoration(
-              labelText: 'Email Address',
-              border: OutlineInputBorder(),
-            ),
-          ),
-          const SizedBox(height: 15),
-          TextField(
-            controller: passwordController,
-            obscureText: true,
-            decoration: const InputDecoration(
-              labelText: 'Password (குறைந்தது 6 எழுத்துகள்)',
-              border: OutlineInputBorder(),
-            ),
-          ),
-          const SizedBox(height: 20),
-          ElevatedButton(
-            onPressed: isLoading ? null : submit,
-            child: Text(isRegister ? 'Register' : 'Login'),
-          ),
-          TextButton(
-            onPressed: isLoading
-                ? null
-                : () => setState(() => isRegister = !isRegister),
-            child: Text(
-              isRegister
-                  ? 'ஏற்கனவே கணக்கு உள்ளதா? Login'
-                  : 'புதிய பயனரா? Register செய்யுங்கள்',
-            ),
-          ),
-          if (isLoading)
-            const Center(child: CircularProgressIndicator()),
-        ],
+              const Card(
+                child: ListTile(
+                  leading: Icon(Icons.storefront),
+                  title: Text('சேவை வழங்குநர் பதிவு'),
+                ),
+              ),
+              const Card(
+                child: ListTile(
+                  leading: Icon(Icons.verified_user_outlined),
+                  title: Text('நிர்வாக சரிபார்ப்பு'),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
 }
-class PhoneLoginPage extends StatefulWidget {
-  const PhoneLoginPage({super.key});
 
-  @override
-  State<PhoneLoginPage> createState() => _PhoneLoginPageState();
-}
-
-class _PhoneLoginPageState extends State<PhoneLoginPage> {
-  final phoneController = TextEditingController();
-  final otpController = TextEditingController();
-
-  String? verificationId;
-  bool isLoading = false;
-
-  Future<void> sendOTP() async {
-    final phone = phoneController.text.trim();
-
-    if (!RegExp(r'^[0-9]{10}$').hasMatch(phone)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('10 இலக்க Mobile Number உள்ளிடவும்'),
-        ),
-      );
-      return;
-    }
-
-    setState(() => isLoading = true);
-
-    try {
-      await FirebaseAuth.instance.verifyPhoneNumber(
-        phoneNumber: '+91$phone',
-
-        verificationCompleted: (credential) async {
-          await FirebaseAuth.instance.signInWithCredential(credential);
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Login வெற்றிகரமாக முடிந்தது!'),
-              ),
-            );
-          }
-        },
-
-        verificationFailed: (error) {
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(error.message ?? 'OTP அனுப்ப முடியவில்லை'),
-              ),
-            );
-          }
-        },
-
-        codeSent: (id, resendToken) {
-          if (mounted) {
-            setState(() => verificationId = id);
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('OTP அனுப்பப்பட்டது')),
-            );
-          }
-        },
-
-        codeAutoRetrievalTimeout: (id) {
-          verificationId = id;
-        },
-      );
-    } on FirebaseAuthException catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.message ?? 'Firebase பிழை')),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => isLoading = false);
-    }
-  }
-
-  Future<void> verifyOTP() async {
-    if (verificationId == null || otpController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('முதலில் OTP பெற்று உள்ளிடவும்'),
-        ),
-      );
-      return;
-    }
-
-    setState(() => isLoading = true);
-
-    try {
-      final credential = PhoneAuthProvider.credential(
-        verificationId: verificationId!,
-        smsCode: otpController.text.trim(),
-      );
-
-      await FirebaseAuth.instance.signInWithCredential(credential);
-
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Login வெற்றிகரமாக முடிந்தது!'),
-          ),
-        );
-        Navigator.pop(context);
-      }
-    } on FirebaseAuthException catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(e.message ?? 'OTP சரிபார்க்க முடியவில்லை'),
-          ),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => isLoading = false);
-    }
-  }
-
-  @override
-  void dispose() {
-    phoneController.dispose();
-    otpController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Mobile OTP Login')),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          const SizedBox(height: 25),
-          const Icon(
-            Icons.phone_android,
-            size: 65,
-            color: brand,
-          ),
-          const SizedBox(height: 20),
-          const Text(
-            'உங்கள் Mobile Number மூலம் Login செய்யுங்கள்',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 25),
-          TextField(
-            controller: phoneController,
-            keyboardType: TextInputType.phone,
-            maxLength: 10,
-            decoration: const InputDecoration(
-              labelText: 'Mobile Number',
-              prefixText: '+91 ',
-              border: OutlineInputBorder(),
-            ),
-          ),
-          const SizedBox(height: 12),
-          ElevatedButton(
-            onPressed: isLoading ? null : sendOTP,
-            child: const Text('OTP அனுப்பு'),
-          ),
-          const SizedBox(height: 20),
-          TextField(
-            controller: otpController,
-            keyboardType: TextInputType.number,
-            maxLength: 6,
-            decoration: const InputDecoration(
-              labelText: 'OTP உள்ளிடவும்',
-              border: OutlineInputBorder(),
-            ),
-          ),
-          ElevatedButton(
-            onPressed: isLoading ? null : verifyOTP,
-            child: const Text('Verify OTP & Login'),
-          ),
-          if (isLoading)
-            const Padding(
-              padding: EdgeInsets.all(12),
-              child: Center(
-                child: CircularProgressIndicator(),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
