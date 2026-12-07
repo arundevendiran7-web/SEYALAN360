@@ -600,6 +600,7 @@ class BookingPage extends StatelessWidget {
 }
 
 
+
 class AccountPage extends StatelessWidget {
   const AccountPage({super.key});
 
@@ -666,28 +667,38 @@ class AccountPage extends StatelessWidget {
                     subtitle: Text('Firebase பயனர் கணக்கு'),
                   ),
                 ),
+
+                Card(
+                  child: ListTile(
+                    leading: const Icon(
+                      Icons.person_outline,
+                      color: brand,
+                    ),
+                    title: const Text('எனது Profile'),
+                    subtitle: const Text(
+                      'தனிப்பட்ட விவரங்களைப் பதிவு செய்யுங்கள்',
+                    ),
+                    trailing: const Icon(
+                      Icons.arrow_forward_ios,
+                      size: 16,
+                    ),
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const ProfilePage(),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+
                 Card(
                   child: ListTile(
                     leading: const Icon(
                       Icons.logout,
                       color: Colors.red,
                     ),
-                    Card(
-  child: ListTile(
-    leading: const Icon(Icons.person_outline, color: brand),
-    title: const Text('எனது Profile'),
-    subtitle: const Text('தனிப்பட்ட விவரங்களைப் பதிவு செய்யுங்கள்'),
-    trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-    onTap: () {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => const ProfilePage(),
-        ),
-      );
-    },
-  ),
-),
                     title: const Text('Logout'),
                     onTap: () async {
                       await FirebaseAuth.instance.signOut();
@@ -715,6 +726,7 @@ class AccountPage extends StatelessWidget {
     );
   }
 }
+
 
 class EmailLoginPage extends StatefulWidget {
   EmailLoginPage({super.key});
