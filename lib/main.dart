@@ -937,19 +937,7 @@ class _EmailLoginPageState extends State<EmailLoginPage> {
   }
 }
 
-class ProfilePage extends StatefulWidget {
-  const ProfilePage({super.key});
 
-  @override
-  State<ProfilePage> createState() => _ProfilePageState();
-}
-
-class _ProfilePageState extends State<ProfilePage> {
-  final _formKey = GlobalKey<FormState>();
-
-  final nameController = TextEditingController();
-  final phoneController = TextEditingController();
-  final districtController = TextEditingController();
 
         
 class ProfilePage extends StatefulWidget {
