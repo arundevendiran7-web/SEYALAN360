@@ -645,7 +645,7 @@ class AccountPage extends StatelessWidget {
                     trailing: const Icon(Icons.arrow_forward_ios, size: 16),
                     onTap: () {
                       Navigator.push(context, MaterialPageRoute(
-                        builder: (_) => const PhoneLoginPage(),
+                        builder: (_) => PhoneLoginPage(),
                       ));
                     },
                   ),
@@ -658,7 +658,7 @@ class AccountPage extends StatelessWidget {
                     trailing: const Icon(Icons.arrow_forward_ios, size: 16),
                     onTap: () {
                       Navigator.push(context, MaterialPageRoute(
-                        builder: (_) => const EmailLoginPage(),
+                        builder: (_) => EmailLoginPage(),
                       ));
                     },
                   ),
